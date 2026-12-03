@@ -8,4 +8,4 @@
 - [x] Responsive student experience: Navigation and layouts work for student use on mobile, tablet, and desktop screens.
 - [x] Original visual design and motion: The site uses an original layered, immersive interface inspired by the provided references, with restrained motion and accessible reduced-motion behavior.
 - [x] Static content architecture: Company profiles and guide data are straightforward to expand in Astro while the MVP remains frontend-only.
-- [ ] GitHub repository and public release: The Astro project is committed to https://github.com/HARI30015/hyd-tech-guide, configured for Cloudflare Pages, and made publicly accessible as a website.
+- [x] GitHub repository and public release: The Astro project is committed to https://github.com/HARI30015/hyd-tech-guide, configured for Cloudflare Pages, and made publicly accessible as a website.
