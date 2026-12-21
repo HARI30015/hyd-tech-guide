@@ -1,11 +1,21 @@
 # TODO
 
-- [x] Searchable company directory: Students can explore sample Hyderabad technology companies by name, fresher role, and relevant skill.
-- [x] Company profiles: Each company has a dedicated profile with concise company context, location information, fresher-oriented roles, and expected skills.
-- [x] Careers links and vacancy accuracy: Official careers links are separate from informational profile content; active-vacancy language appears only when linked to a current official source.
-- [x] Interview and hiring insights: Insights are split into verified and unverified sections and include provenance and cautionary wording where appropriate.
-- [x] Data status and honesty: Sample, community-reported, outdated, or otherwise non-verified details have clear status labels and disclaimers.
-- [x] Responsive student experience: Navigation and layouts work for student use on mobile, tablet, and desktop screens.
-- [x] Original visual design and motion: The site uses an original layered, immersive interface inspired by the provided references, with restrained motion and accessible reduced-motion behavior.
-- [x] Static content architecture: Company profiles and guide data are straightforward to expand in Astro while the MVP remains frontend-only.
-- [x] GitHub repository and public release: The Astro project is committed to https://github.com/HARI30015/hyd-tech-guide, configured for Cloudflare Pages, and made publicly accessible as a website.
+## Completed for the 17-company release
+
+- [x] Searchable company directory for exactly 17 requested companies: Microsoft, Google, Amazon, TCS, Infosys, Wipro, Accenture, Deloitte, Oracle, Adobe, Salesforce, Qualcomm, Flipkart, Cognizant, HCLTech, Tech Mahindra, and Capgemini.
+- [x] Keep the existing company profiles and visual style; make search, role filters, skill chips, and all directory/profile counts work from the current dataset.
+- [x] Verify official careers and student/early-career URLs on 21 Dec 2026; show link status and explain blocked, unverified, or unavailable pages instead of inventing replacements.
+- [x] Verify Hyderabad location links only where an official source supports them; show when a location page was not verified.
+- [x] Keep roles and skills labeled as unverified student research prompts. Do not claim active vacancies, salary, or hiring. Keep interview-report and community-note lists empty.
+- [x] Add a dependency-free sitemap for home, standards, and all 17 company pages; reference it from `public/robots.txt`.
+- [x] Add a dependency-free script to check all careers, student/early-career, and location URLs.
+- [x] Keep the project static: no backend, database, login, or added tracking.
+- [x] Update README, requirements, and this TODO for the 17-company release.
+- [x] Cloudflare Pages project is GitHub-connected on `main`; its verified configuration builds to `dist/` and deploys from GitHub pushes.
+
+## Release verification
+
+- [x] Run `pnpm install` and `pnpm build`; the build produced 17 company pages, home, standards, and `/sitemap.xml` (19 routes total).
+- [x] Run `node scripts/check-links.mjs`; 34 URL fields returned HTTP 200, 3 Cognizant fields returned HTTP 403, 14 official URL fields were intentionally missing, and there were no hard failures.
+- [x] Test search, role filters, and skill filters; inspect 1440px, 900px, and 390px layouts with no horizontal overflow.
+- [ ] Commit and push the clean build to GitHub `main`, then verify the Cloudflare Pages deployment and live 17-profile site.

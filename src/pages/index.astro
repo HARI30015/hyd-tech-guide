@@ -5,6 +5,9 @@ import { companies } from '../data/companies';
 
 const roles = [...new Set(companies.flatMap((company) => company.roles))];
 const skills = [...new Set(companies.flatMap((company) => company.skills))];
+const profileCount = companies.length;
+const verifiedCareersCount = companies.filter((company) => company.careersStatus === 'verified').length;
+const profileCountLabel = String(profileCount).padStart(2, '0');
 ---
 <BaseLayout>
   <main id="main">
@@ -12,12 +15,12 @@ const skills = [...new Set(companies.flatMap((company) => company.skills))];
       <div class="hero__copy" data-reveal>
         <p class="eyebrow"><span class="live-signal" aria-hidden="true"></span> Hyderabad · student field guide <span class="eyebrow-index">NO. 01</span></p>
         <h1 id="hero-title">Your next move<br />starts <em>here.</em></h1>
-        <p class="hero__summary">A clearer view of Hyderabad’s tech scene—company notes, official career links, and student research prompts, all in one place.</p>
+        <p class="hero__summary">A clearer view of Hyderabad’s tech scene—official source links, company notes, and unverified student research prompts, all in one place.</p>
         <div class="hero__actions">
           <a class="button button--lime" href="#companies">Explore the directory <span aria-hidden="true">↘</span></a>
           <a class="text-link" href="/standards">How we verify <span aria-hidden="true">↗</span></a>
         </div>
-        <p class="hero__caution"><span aria-hidden="true">✳</span> No made-up vacancies. Every profile separates verified facts from unverified prep notes.</p>
+        <p class="hero__caution"><span aria-hidden="true">✳</span> No made-up vacancies. Every profile separates official-source facts from unverified prep notes.</p>
       </div>
       <div class="hero-art" aria-label="Abstract map of career pathways converging in Hyderabad" role="img" data-reveal>
         <div class="hero-art__wash"></div>
@@ -33,14 +36,14 @@ const skills = [...new Set(companies.flatMap((company) => company.skills))];
         <div class="hero-art__core"><span>HYD</span><small>17.3850° N<br />78.4867° E</small></div>
         <div class="hero-art__label hero-art__label--one"><span class="label-dot label-dot--lime"></span>Official sources</div>
         <div class="hero-art__label hero-art__label--two"><span class="label-dot label-dot--violet"></span>Student notes</div>
-        <div class="hero-art__index">FIELD MAP <span>01—03</span></div>
+        <div class="hero-art__index">FIELD MAP <span>01—{profileCountLabel}</span></div>
       </div>
     </section>
 
     <div class="signal-strip" aria-label="Guide features">
-      <div><span class="signal-strip__number">03</span><span>starter company profiles</span></div>
-      <div><span class="signal-strip__number">01</span><span>official link per profile</span></div>
-      <div><span class="signal-strip__number">0</span><span>unverified vacancy claims</span></div>
+      <div><span class="signal-strip__number">{profileCountLabel}</span><span>company profiles</span></div>
+      <div><span class="signal-strip__number">{String(verifiedCareersCount).padStart(2, '0')}</span><span>careers links verified live</span></div>
+      <div><span class="signal-strip__number">0</span><span>vacancy claims</span></div>
       <p>Independent student guide <span aria-hidden="true">↗</span></p>
     </div>
 
@@ -74,10 +77,10 @@ const skills = [...new Set(companies.flatMap((company) => company.skills))];
         <button class="filter-chip is-active" type="button" data-skill-filter="all" aria-pressed="true">All</button>
         {skills.map((skill) => <button class="filter-chip" type="button" data-skill-filter={skill.toLowerCase()} aria-pressed="false">{skill}</button>)}
       </div>
-      <div class="results-meta"><p id="result-count" role="status" aria-live="polite">Showing {companies.length} starter profiles</p><p>Role and skill tags are unverified prep prompts</p></div>
+      <div class="results-meta"><p id="result-count" role="status" aria-live="polite">Showing {profileCount} profiles</p><p>Role and skill tags are unverified prep prompts</p></div>
 
       <ul class="company-grid" id="company-grid">
-        {companies.map((company, index) => <CompanyCard company={company} index={index} />)}
+        {companies.map((company, index) => <CompanyCard company={company} index={index} total={profileCount} />)}
       </ul>
       <div class="empty-state" id="empty-state" hidden>
         <span class="empty-state__symbol" aria-hidden="true">↗</span>
@@ -90,7 +93,7 @@ const skills = [...new Set(companies.flatMap((company) => company.skills))];
     <section class="closing-note page-wrap" data-reveal>
       <div class="closing-note__mark" aria-hidden="true">↗</div>
       <div><p class="eyebrow">A NOTE ON THE NOTES</p><h2>Good research starts<br />with <em>good sources.</em></h2></div>
-      <p>Company pages and student programs change. We link you straight to the source, and mark every unverified prep prompt so you know what still needs checking.</p>
+      <p>Company pages and student programs change. We link to official sources when verified, and mark links or prep prompts that still need checking.</p>
       <a class="button button--outline" href="/standards">Our sourcing rules <span aria-hidden="true">↗</span></a>
     </section>
   </main>
@@ -121,7 +124,7 @@ const skills = [...new Set(companies.flatMap((company) => company.skills))];
       card.hidden = !show;
       if (show) visible++;
     }
-    if (resultCount) resultCount.textContent = `Showing ${visible} ${visible === 1 ? 'starter profile' : 'starter profiles'}`;
+    if (resultCount) resultCount.textContent = `Showing ${visible} ${visible === 1 ? 'profile' : 'profiles'}`;
     if (emptyState) emptyState.hidden = visible !== 0;
     if (grid) grid.hidden = visible === 0;
   };

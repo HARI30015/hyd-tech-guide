@@ -7,8 +7,17 @@ export function getStaticPaths() {
 }
 
 const { company } = Astro.props;
-const title = `${company.name} Hyderabad profile | Hyderabad Tech Guide`;
-const description = `${company.name} Hyderabad company notes, official careers and student links, plus clearly marked unverified research topics.`;
+const title = `${company.name} careers profile | Hyderabad Tech Guide`;
+const description = `${company.name} official careers and student-pathway links, verification notes, and clearly labeled unverified student research prompts.`;
+const profileNumber = String(companies.findIndex((item) => item.slug === company.slug) + 1).padStart(2, '0');
+const profileTotal = String(companies.length).padStart(2, '0');
+const primarySourceUrl = company.locationUrl ?? company.careersUrl ?? company.studentUrl;
+const primarySourceLabel = company.locationUrl
+  ? company.locationStatus === 'verified' ? `Open ${company.name}'s official location source` : `Open ${company.name}'s location-page candidate · content unverified`
+  : company.careersUrl ? `Open ${company.name}'s official careers source`
+    : company.studentUrl ? `Open ${company.name}'s official student source`
+      : null;
+const statusText = (status: string) => status === 'verified' ? 'URL checked' : status === 'unverified' ? 'Unverified' : 'Not verified';
 ---
 <BaseLayout title={title} description={description}>
   <main id="main" class="profile-page page-wrap">
@@ -16,34 +25,44 @@ const description = `${company.name} Hyderabad company notes, official careers a
 
     <header class={`profile-hero profile-hero--${company.accent}`} data-reveal>
       <div class="profile-hero__copy">
-        <p class="eyebrow"><span class="eyebrow-index">STARTER PROFILE</span> HYDERABAD · INDIA</p>
+        <p class="eyebrow"><span class="eyebrow-index">COMPANY PROFILE</span> HYDERABAD GUIDE · LOCATION STATUS SHOWN</p>
         <div class="profile-identity">
           <div class={`company-mark company-mark--${company.accent}`} aria-hidden="true">{company.monogram}</div>
           <div><h1>{company.name}</h1><p>{company.location}</p></div>
         </div>
         <p class="profile-hero__intro">{company.intro}</p>
         <div class="profile-hero__actions">
-          <a class="button button--lime" href={company.careersUrl} target="_blank" rel="noreferrer">{company.careersLabel} <span aria-hidden="true">↗</span></a>
-          <a class="button button--ghost" href={company.studentUrl} target="_blank" rel="noreferrer">{company.studentLabel} <span aria-hidden="true">↗</span></a>
+          {company.careersUrl
+            ? <a class={`button ${company.careersStatus === 'verified' ? 'button--lime' : 'button--ghost'}`} href={company.careersUrl} target="_blank" rel="noopener noreferrer">{company.careersLabel} <span aria-hidden="true">↗</span></a>
+            : <span class="button button--unavailable" aria-disabled="true">{company.careersLabel}</span>}
+          {company.studentUrl
+            ? <a class={`button ${company.studentStatus === 'verified' ? 'button--ghost' : 'button--unavailable'}`} href={company.studentUrl} target="_blank" rel="noopener noreferrer">{company.studentLabel} <span aria-hidden="true">↗</span></a>
+            : <span class="button button--unavailable" aria-disabled="true">{company.studentLabel}</span>}
         </div>
       </div>
       <div class="profile-hero__aside" aria-label="Data status">
         <span class="status-stamp"><span class="status-dot"><span></span> Profile live</span></span>
-        <span class="profile-hero__index">0{companies.findIndex((item) => item.slug === company.slug) + 1}<small> / 03</small></span>
-        <p>Official links checked<br /><strong>{checkedOn}</strong></p>
+        <span class="profile-hero__index">{profileNumber}<small> / {profileTotal}</small></span>
+        <p>Official source links checked<br /><strong>{checkedOn}</strong></p>
         <p class="small-caution">This is a student research guide, not an employer page or live jobs feed.</p>
       </div>
     </header>
 
     <div class="profile-grid">
       <section class="info-panel info-panel--verified" aria-labelledby="verified-title" data-reveal>
-        <div class="panel-heading"><span class="panel-index">01</span><p class="eyebrow">VERIFIED SOURCE</p></div>
+        <div class="panel-heading"><span class="panel-index">01</span><p class="eyebrow">OFFICIAL-SOURCE CONTEXT</p></div>
         <h2 id="verified-title">What the official page says.</h2>
         <p>{company.verifiedContext}</p>
-        <div class="source-card">
+        <div class={`source-card ${company.locationStatus === 'verified' ? '' : 'source-card--unverified'}`}>
           <span class="source-card__icon" aria-hidden="true">↗</span>
-          <div><span class="micro-copy">OFFICIAL COMPANY SOURCE</span><a href={company.locationUrl} target="_blank" rel="noreferrer">Open {company.name}’s Hyderabad page <span aria-hidden="true">↗</span></a></div>
+          <div>
+            <span class="micro-copy">HYDERABAD LOCATION STATUS · {statusText(company.locationStatus)}</span>
+            {primarySourceUrl && primarySourceLabel
+              ? <a href={primarySourceUrl} target="_blank" rel="noopener noreferrer">{primarySourceLabel} <span aria-hidden="true">↗</span></a>
+              : <p class="source-card__empty">No official careers, student, or Hyderabad location URL was verified for this profile.</p>}
+          </div>
         </div>
+        {company.linkNotes.length > 0 && <ul class="link-notes" aria-label="Link verification notes">{company.linkNotes.map((note) => <li>{note}</li>)}</ul>}
         <p class="micro-copy">Checked {checkedOn}. Company information and openings can change.</p>
       </section>
 
@@ -62,8 +81,12 @@ const description = `${company.name} Hyderabad company notes, official careers a
         <div class="panel-heading"><span class="panel-index">03</span><p class="eyebrow">OFFICIAL NEXT STEPS</p></div>
         <div><h2 id="pathway-title">Look for the right opening.</h2><p>Visit the employer’s current listing. A general student or early-career page does not guarantee a Hyderabad opening.</p></div>
         <div class="pathway-links">
-          <a href={company.careersUrl} target="_blank" rel="noreferrer"><span>01</span><span><strong>Current roles</strong><small>{company.careersLabel}</small></span><b aria-hidden="true">↗</b></a>
-          <a href={company.studentUrl} target="_blank" rel="noreferrer"><span>02</span><span><strong>Students & early career</strong><small>{company.studentLabel}</small></span><b aria-hidden="true">↗</b></a>
+          {company.careersUrl
+            ? <a href={company.careersUrl} target="_blank" rel="noopener noreferrer"><span>01</span><span><strong>Careers</strong><small>{company.careersLabel} · {statusText(company.careersStatus)}</small></span><b aria-hidden="true">↗</b></a>
+            : <div class="pathway-link-disabled"><span>01</span><span><strong>Careers</strong><small>{company.careersLabel}</small></span><b aria-hidden="true">—</b></div>}
+          {company.studentUrl
+            ? <a href={company.studentUrl} target="_blank" rel="noopener noreferrer"><span>02</span><span><strong>Students & early career</strong><small>{company.studentLabel} · {statusText(company.studentStatus)}</small></span><b aria-hidden="true">↗</b></a>
+            : <div class="pathway-link-disabled"><span>02</span><span><strong>Students & early career</strong><small>{company.studentLabel}</small></span><b aria-hidden="true">—</b></div>}
         </div>
       </section>
 
@@ -71,7 +94,7 @@ const description = `${company.name} Hyderabad company notes, official careers a
         <div class="panel-heading"><span class="panel-index">04</span><p class="eyebrow">INTERVIEW & HIRING INSIGHTS</p></div>
         <h2 id="insights-title">No rumours dressed as facts.</h2>
         <div class="insight-columns">
-          <div class="insight-column"><p class="insight-label"><span class="insight-led insight-led--verified"></span> VERIFIED REPORTS</p>{company.verifiedInterviewNotes.length ? <ul>{company.verifiedInterviewNotes.map((note) => <li>{note}</li>)}</ul> : <p class="empty-note">No interview or hiring reports have been independently verified for this starter profile.</p>}</div>
+          <div class="insight-column"><p class="insight-label"><span class="insight-led insight-led--verified"></span> VERIFIED REPORTS</p>{company.verifiedInterviewNotes.length ? <ul>{company.verifiedInterviewNotes.map((note) => <li>{note}</li>)}</ul> : <p class="empty-note">No interview or hiring reports have been independently verified for this profile.</p>}</div>
           <div class="insight-column"><p class="insight-label"><span class="insight-led insight-led--unverified"></span> UNVERIFIED COMMUNITY NOTES</p>{company.unverifiedInterviewNotes.length ? <ul>{company.unverifiedInterviewNotes.map((note) => <li>{note}</li>)}</ul> : <p class="empty-note">No community notes have been added. Nothing here should be treated as an interview question bank.</p>}</div>
         </div>
         <a class="text-link" href="/standards">See how reports are labeled <span aria-hidden="true">↗</span></a>

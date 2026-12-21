@@ -4,10 +4,16 @@ import type { Company } from '../data/companies';
 interface Props {
   company: Company;
   index: number;
+  total: number;
 }
 
-const { company, index } = Astro.props;
-const searchText = [company.name, company.intro, company.roles.join(' '), company.skills.join(' ')].join(' ').toLowerCase();
+const { company, index, total } = Astro.props;
+const searchText = [company.name, company.intro, company.location, company.roles.join(' '), company.skills.join(' '), company.linkNotes.join(' ')].join(' ').toLowerCase();
+const statusLabel = company.careersStatus === 'verified'
+  ? 'Careers link verified'
+  : company.careersStatus === 'unverified'
+    ? 'Careers link unverified'
+    : 'No careers link verified';
 ---
 <li
   class={`company-card company-card--${company.accent}`}
@@ -18,8 +24,8 @@ const searchText = [company.name, company.intro, company.roles.join(' '), compan
   data-reveal
 >
   <div class="company-card__topline">
-    <span class="index-number">0{index + 1} <span aria-hidden="true">/</span> starter profile</span>
-    <span class="status-dot"><span></span> Official link</span>
+    <span class="index-number">{String(index + 1).padStart(2, '0')} <span aria-hidden="true">/</span> {String(total).padStart(2, '0')}</span>
+    <span class={`status-dot ${company.careersStatus === 'verified' ? '' : 'status-dot--unverified'}`}><span></span>{statusLabel}</span>
   </div>
   <div class="company-card__identity">
     <div class={`company-mark company-mark--${company.accent}`} aria-hidden="true">{company.monogram}</div>
@@ -29,11 +35,11 @@ const searchText = [company.name, company.intro, company.roles.join(' '), compan
     </div>
   </div>
   <p class="company-card__intro">{company.intro}</p>
-  <div class="company-card__tags" aria-label="Unverified research topics">
+  <div class="company-card__tags" aria-label="Unverified student research prompts">
     {company.roles.slice(0, 2).map((role) => <span>{role}</span>)}
   </div>
   <div class="company-card__bottom">
-    <span class="micro-copy">Role tags are research prompts</span>
+    <span class="micro-copy">Role tags are unverified prompts</span>
     <a class="circle-link" href={`/company/${company.slug}`} aria-label={`Explore ${company.name} profile`}><span aria-hidden="true">↗</span></a>
   </div>
 </li>
